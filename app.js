@@ -23,7 +23,7 @@ function getAcademicGroupState(){return libraryPreferences.academicGroups||{}}
 function academicGroupOpen(type,id){return getAcademicGroupState()[type+":"+id]===true}
 function naturalNameSort(a,b){return String(a.name||"").localeCompare(String(b.name||""),"es",{numeric:true,sensitivity:"base"})}
 function sortFolders(items){return [...items].sort((a,b)=>folderSortMode==="za"?naturalNameSort(b,a):folderSortMode==="newest"?new Date(b.created_at||0)-new Date(a.created_at||0):folderSortMode==="oldest"?new Date(a.created_at||0)-new Date(b.created_at||0):naturalNameSort(a,b))}
-function persistLibraryPreferences(){if(!currentUser)return Promise.resolve();const snapshot={...libraryPreferences};preferenceSaveQueue=preferenceSaveQueue.then(()=>db.from("user_library_preferences").upsert({user_id:currentUser.id,preferences:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"})).then(({error})=>{if(error){console.error(error);toast("No se pudieron guardar tus preferencias.")}}).catch(console.error);return preferenceSaveQueue}
+function persistLibraryPreferences(){if(!currentUser)return Promise.resolve();const userId=currentUser.id,snapshot={...libraryPreferences};preferenceSaveQueue=preferenceSaveQueue.then(()=>db.from("user_library_preferences").upsert({user_id:userId,preferences:snapshot,updated_at:new Date().toISOString()},{onConflict:"user_id"})).then(({error})=>{if(error){console.error(error);toast("No se pudieron guardar tus preferencias.")}}).catch(console.error);return preferenceSaveQueue}
 function setHomeSectionState(id,expanded){libraryPreferences.homeSections={...getHomeSectionState(),[id]:expanded};void persistLibraryPreferences()}
 function setAcademicGroupState(type,id,expanded){libraryPreferences.academicGroups={...getAcademicGroupState(),[type+":"+id]:expanded};void persistLibraryPreferences()}
 function subjectCardMarkup(s){return '<article class="subject-card" data-subject="'+s.id+'" style="--subject-color:'+esc(s.color||colors[0])+'"><button class="icon-btn card-menu" data-subject-menu="'+s.id+'" aria-label="Opciones">···</button><div class="subject-cover">'+(s.image_path?'<img src="'+esc(s._imageUrl||"")+'" alt="">':'<span class="subject-symbol">'+esc(s.icon||"✳")+'</span>')+'</div><div class="subject-info"><h3>'+esc(s.name)+'</h3><p>'+summaries.filter(x=>x.subject_id===s.id&&!x.deleted_at).length+' resúmenes · '+subjects.filter(x=>!x.deleted_at&&x.parent_id===s.id).length+' carpetas</p></div></article>'}
@@ -148,6 +148,7 @@ async function loadData(){
   academicSemesterGroups=semr.data||[];
   subjectSemesterAssignments=mapr.data||[];
   libraryPreferences=prefR.data?.preferences||{};
+  if(!prefR.data){libraryPreferences={homeSections:{},academicGroups:{},fileSortMode:sortMode,folderSortMode:folderSortMode};void persistLibraryPreferences()}
   if(validSortModes.includes(libraryPreferences.fileSortMode))sortMode=libraryPreferences.fileSortMode;
   if(validFolderSortModes.includes(libraryPreferences.folderSortMode))folderSortMode=libraryPreferences.folderSortMode;
   else folderSortMode="az-numeric";
@@ -286,7 +287,7 @@ function renderAcademicRecords(){
   box.querySelectorAll("[data-delete-record]").forEach(b=>b.onclick=async()=>{const r=academicRecords.find(x=>x.id===b.dataset.deleteRecord);if(!confirm("¿Eliminar "+r.subject+"?"))return;const {error}=await db.from("academic_records").delete().eq("id",r.id);if(error)return toast(error.message);toast("Materia eliminada");await refresh()});
 }
 let activeAuthUserId=null;
-function enterLibrary(user){if(!user)return;currentUser=user;if(activeAuthUserId===user.id)return;activeAuthUserId=user.id;renderShell();void refresh()}
+function enterLibrary(user){if(!user)return;currentUser=user;if(activeAuthUserId===user.id)return;activeAuthUserId=user.id;libraryPreferences={};academicYearGroups=[];academicSemesterGroups=[];subjectSemesterAssignments=[];folderSortMode="az-numeric";sortMode=validSortModes.includes(savedSortMode)?savedSortMode:"az-numeric";renderShell();void refresh()}
 async function start(){
   db.auth.onAuthStateChange((event,session)=>{
     if(event==="SIGNED_OUT"||!session){activeAuthUserId=null;currentUser=null;subjects=[];summaries=[];activeSubject=null;renderLogin();return}
