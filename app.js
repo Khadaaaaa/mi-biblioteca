@@ -148,7 +148,7 @@ async function loadData(){
   academicSemesterGroups=semr.data||[];
   subjectSemesterAssignments=mapr.data||[];
   libraryPreferences=prefR.data?.preferences||{};
-  if(!prefR.data){libraryPreferences={homeSections:{},academicGroups:{},fileSortMode:sortMode,folderSortMode:folderSortMode};void persistLibraryPreferences()}
+  if(!prefR.data){sortMode="az-numeric";folderSortMode="az-numeric";libraryPreferences={homeSections:{},academicGroups:{},fileSortMode:sortMode,folderSortMode:folderSortMode};void persistLibraryPreferences()}
   if(validSortModes.includes(libraryPreferences.fileSortMode))sortMode=libraryPreferences.fileSortMode;
   if(validFolderSortModes.includes(libraryPreferences.folderSortMode))folderSortMode=libraryPreferences.folderSortMode;
   else folderSortMode="az-numeric";
@@ -287,7 +287,7 @@ function renderAcademicRecords(){
   box.querySelectorAll("[data-delete-record]").forEach(b=>b.onclick=async()=>{const r=academicRecords.find(x=>x.id===b.dataset.deleteRecord);if(!confirm("¿Eliminar "+r.subject+"?"))return;const {error}=await db.from("academic_records").delete().eq("id",r.id);if(error)return toast(error.message);toast("Materia eliminada");await refresh()});
 }
 let activeAuthUserId=null;
-function enterLibrary(user){if(!user)return;currentUser=user;if(activeAuthUserId===user.id)return;activeAuthUserId=user.id;libraryPreferences={};academicYearGroups=[];academicSemesterGroups=[];subjectSemesterAssignments=[];folderSortMode="az-numeric";sortMode=validSortModes.includes(savedSortMode)?savedSortMode:"az-numeric";renderShell();void refresh()}
+function enterLibrary(user){if(!user)return;currentUser=user;if(activeAuthUserId===user.id)return;activeAuthUserId=user.id;libraryPreferences={};academicYearGroups=[];academicSemesterGroups=[];subjectSemesterAssignments=[];folderSortMode="az-numeric";sortMode="az-numeric";renderShell();void refresh()}
 async function start(){
   db.auth.onAuthStateChange((event,session)=>{
     if(event==="SIGNED_OUT"||!session){activeAuthUserId=null;currentUser=null;subjects=[];summaries=[];activeSubject=null;renderLogin();return}
