@@ -378,3 +378,9 @@
 .subject-actions{display:inline-flex;align-items:center;gap:8px}
 .subject-actions .folder-sort-menu{display:inline-flex;align-items:center}
 .folder-sort-menu[open]>.folder-sort-popover{display:grid}
+
+/* Materias sin asignar: sección desplegable */
+.academic-unassigned-block>.academic-semester-head{margin-bottom:12px}
+.academic-unassigned-block:not([open])>.academic-semester-head{margin-bottom:0}
+.academic-unassigned-block[open]>.academic-semester-head:before{transform:rotate(45deg)}
+.academic-unassigned-block>.subject-grid{padding:0 2px 2px}
