@@ -231,15 +231,61 @@ function uploadButton(folderDirect=false){
     const files=[...input.files];if(!files.length)return;
     let chosenColor=colors[0];
     const colorOptions=colors.map((color,i)=>'<button type="button" class="color-choice '+(i===0?'selected':'')+'" data-summary-color="'+color+'" style="background:'+color+'" aria-label="Color '+(i+1)+'" title="Color '+(i+1)+'"></button>').join('');
-    const customColorOption='<label class="color-picker-trigger" title="Elegir cualquier color">🎨<input id="upload-custom-color" type="color" value="'+chosenColor+'" aria-label="Elegir un color personalizado"></label>';const pastelOption='<label class="pastel-toggle"><input id="upload-pastel" type="checkbox" checked> Suavizar a tono pastel</label>';
-    const defaultSubject=folderDirect&&activeSubject?activeSubject.id:(subjects.find(s=>!s.parent_id)?.id||subjects[0]?.id||"");
-    const subjectOptions=subjects.filter(s=>!s.deleted_at).map(s=>'<option value="'+esc(s.id)+'" '+(s.id===defaultSubject?'selected':'')+'>'+esc(subjectPathName(s.id))+'</option>').join('');
-    const noFolders=!subjects.length;
-    showModal('<div class="modal-box"><span class="eyebrow">Guardar resumen</span><h2>Personalizá tus archivos</h2><p class="muted">'+files.length+' archivo(s) seleccionado(s)</p><form id="destination-form">'+(noFolders?'<div class="notice">Todavía no hay materias. Creá una para guardar los archivos seleccionados.</div>':folderDirect?'<input type="hidden" id="destination-subject" value="'+esc(defaultSubject)+'">':'<div class="field"><label for="destination-subject">Elegí la carpeta</label><select id="destination-subject" required>'+subjectOptions+'</select></div>')+'<div class="field"><label>Color de los resúmenes</label><div class="color-row summary-color-row">'+colorOptions+customColorOption+'</div>'+pastelOption+'</div><div class="modal-actions"><button type="button" class="btn ghost" id="cancel-upload">Cancelar</button>'+(noFolders?'<button type="button" class="btn" id="create-folder-upload">Crear materia</button>':'<button type="submit" class="btn">Guardar archivos</button>')+'</div></form></div>');
-    document.querySelectorAll("[data-summary-color]").forEach(button=>button.onclick=()=>{chosenColor=button.dataset.summaryColor;document.querySelectorAll("[data-summary-color]").forEach(item=>item.classList.toggle("selected",item===button))});const uploadPicker=document.getElementById("upload-custom-color"),uploadPastel=document.getElementById("upload-pastel");const applyUploadCustom=()=>{chosenColor=uploadPastel.checked?pastelColor(uploadPicker.value):uploadPicker.value;document.querySelectorAll("[data-summary-color]").forEach(x=>x.classList.remove("selected"))};uploadPicker.oninput=applyUploadCustom;uploadPastel.onchange=applyUploadCustom;
+    const customColorOption='<label class="color-picker-trigger" title="Elegir cualquier color">🎨<input id="upload-custom-color" type="color" value="'+chosenColor+'" aria-label="Elegir un color personalizado"></label>';
+    const pastelOption='<label class="pastel-toggle"><input id="upload-pastel" type="checkbox" checked> Suavizar a tono pastel</label>';
+    const activeFolder=folderDirect&&activeSubject?activeSubject:null;
+    const activeRoot=(()=>{let s=activeFolder,guard=0;while(s?.parent_id&&guard++<8)s=subjects.find(x=>x.id===s.parent_id);return s||null})();
+    const activeSemesterId=activeRoot?subjectSemesterAssignments.find(x=>x.subject_id===activeRoot.id)?.semester_group_id||"": "";
+    const activeSemester=activeSemesterId?academicSemesterGroups.find(x=>x.id===activeSemesterId):null;
+    const activeYearId=activeSemester?.year_group_id||"";
+    const liveSubjects=subjects.filter(s=>!s.deleted_at);
+    const roots=sortFolders(liveSubjects.filter(s=>!s.parent_id));
+    const rootFor=id=>{let s=liveSubjects.find(x=>x.id===id),guard=0;while(s?.parent_id&&guard++<8)s=liveSubjects.find(x=>x.id===s.parent_id);return s?.id||""};
+    const assignedId=id=>subjectSemesterAssignments.find(x=>x.subject_id===id)?.semester_group_id||"";
+    const yearSelect='<div class="field"><label for="upload-destination-year">Año</label><select id="upload-destination-year" required><option value="">Elegí un año</option><option value="__unassigned__">Materias sin asignar</option>'+academicYearGroups.map(y=>'<option value="'+esc(y.id)+'" '+(y.id===activeYearId?'selected':'')+'>'+esc(y.name)+'</option>').join('')+'</select></div>';
+    const semesterSelect='<div class="field"><label for="upload-destination-semester">Semestre</label><select id="upload-destination-semester" required '+(!activeYearId?'disabled':'')+'><option value="">Elegí un semestre</option></select></div>';
+    const folderSelect='<div class="field"><label for="upload-destination-subject">Carpeta de destino</label><select id="upload-destination-subject" required disabled><option value="">Primero elegí año y semestre</option></select><p class="muted color-help">Podés elegir una materia, una subcarpeta o cualquier nivel dentro de ella.</p></div>';
+    const noFolders=!liveSubjects.length;
+    showModal('<div class="modal-box"><span class="eyebrow">Guardar resumen</span><h2>Personalizá tus archivos</h2><p class="muted">'+files.length+' archivo(s) seleccionado(s)</p><form id="destination-form">'+(noFolders?'<div class="notice">Todavía no hay materias. Creá una para guardar los archivos seleccionados.</div>':yearSelect+semesterSelect+folderSelect)+'<div class="field"><label>Color de los resúmenes</label><div class="color-row summary-color-row">'+colorOptions+customColorOption+'</div>'+pastelOption+'</div><div class="modal-actions"><button type="button" class="btn ghost" id="cancel-upload">Cancelar</button>'+(noFolders?'<button type="button" class="btn" id="create-folder-upload">Crear materia</button>':'<button type="submit" class="btn">Guardar archivos</button>')+'</div></form></div>');
+    document.querySelectorAll("[data-summary-color]").forEach(button=>button.onclick=()=>{chosenColor=button.dataset.summaryColor;document.querySelectorAll("[data-summary-color]").forEach(item=>item.classList.toggle("selected",item===button))});
+    const uploadPicker=document.getElementById("upload-custom-color"),uploadPastel=document.getElementById("upload-pastel");
+    const applyUploadCustom=()=>{chosenColor=uploadPastel.checked?pastelColor(uploadPicker.value):uploadPicker.value;document.querySelectorAll("[data-summary-color]").forEach(x=>x.classList.remove("selected"))};
+    uploadPicker.oninput=applyUploadCustom;uploadPastel.onchange=applyUploadCustom;
     document.getElementById("cancel-upload").onclick=closeModal;
     if(noFolders){document.getElementById("create-folder-upload").onclick=()=>{closeModal();subjectDialog(null,null,async subjectId=>uploadSummaries(files,subjectId,chosenColor))};return}
-    document.getElementById("destination-form").onsubmit=e=>{e.preventDefault();const subjectId=document.getElementById("destination-subject").value;closeModal();void uploadSummaries(files,subjectId,chosenColor)};
+    const yearField=document.getElementById("upload-destination-year");
+    const semesterField=document.getElementById("upload-destination-semester");
+    const subjectField=document.getElementById("upload-destination-subject");
+    const renderSubjectOptions=(semesterId,unassigned=false,selectedId="")=>{
+      const allowedRoots=roots.filter(root=>unassigned?!assignedId(root.id):assignedId(root.id)&&assignedId(root.id)===semesterId);
+      const allowedRootIds=new Set(allowedRoots.map(root=>root.id));
+      const options=liveSubjects.filter(s=>allowedRootIds.has(rootFor(s.id))).sort((x,y)=>subjectPathName(x.id).localeCompare(subjectPathName(y.id),"es",{numeric:true,sensitivity:"base"}));
+      subjectField.innerHTML='<option value="">Elegí una carpeta</option>'+options.map(s=>'<option value="'+esc(s.id)+'" '+(s.id===selectedId?'selected':'')+'>'+esc(subjectPathName(s.id))+'</option>').join('');
+      subjectField.disabled=!options.length;
+      if(!options.length)subjectField.innerHTML='<option value="">No hay carpetas en esta ubicación</option>';
+    };
+    const renderSemesters=(yearId,selectedSemesterId="",selectedSubjectId="")=>{
+      const semesters=academicSemesterGroups.filter(m=>m.year_group_id===yearId);
+      semesterField.innerHTML='<option value="">Elegí un semestre</option>'+semesters.map(m=>'<option value="'+esc(m.id)+'" '+(m.id===selectedSemesterId?'selected':'')+'>'+esc(m.name)+'</option>').join('');
+      semesterField.disabled=!semesters.length;
+      if(!semesters.length)semesterField.innerHTML='<option value="">Este año no tiene semestres</option>';
+      subjectField.innerHTML='<option value="">Primero elegí un semestre</option>';subjectField.disabled=true;
+      if(selectedSemesterId)renderSubjectOptions(selectedSemesterId,false,selectedSubjectId);
+    };
+    if(activeYearId){yearField.value=activeYearId;renderSemesters(activeYearId,activeSemesterId,activeFolder?.id||"")}
+    else if(activeFolder){yearField.value="__unassigned__";semesterField.innerHTML='<option value="">No aplica</option>';semesterField.disabled=true;renderSubjectOptions("",true,activeFolder.id)}
+    yearField.onchange=()=>{
+      if(yearField.value==="__unassigned__"){semesterField.innerHTML='<option value="">No aplica</option>';semesterField.disabled=true;renderSubjectOptions("",true);return}
+      if(yearField.value){renderSemesters(yearField.value);return}
+      semesterField.innerHTML='<option value="">Primero elegí un año</option>';semesterField.disabled=true;subjectField.innerHTML='<option value="">Primero elegí año y semestre</option>';subjectField.disabled=true;
+    };
+    semesterField.onchange=()=>{if(semesterField.value)renderSubjectOptions(semesterField.value);else{subjectField.innerHTML='<option value="">Primero elegí un semestre</option>';subjectField.disabled=true}};
+    document.getElementById("destination-form").onsubmit=e=>{
+      e.preventDefault();
+      const subjectId=subjectField.value;
+      if(!subjectId)return toast("Elegí una carpeta de destino para guardar los archivos.");
+      closeModal();void uploadSummaries(files,subjectId,chosenColor);
+    };
   };
   input.click();
 }
