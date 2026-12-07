@@ -393,3 +393,19 @@
 /* Filtro de tipo de archivo y visor de documentos PDF/Word */
 #file-type-filter{min-width:132px}
 .viewer iframe{width:100%;height:calc(100% - 58px);border:0;background:#fff}
+
+
+/* Buscador principal: botón Filtros desplegable, igual que en TEST */
+.library-tools{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin:22px 0 28px}
+.library-search-row{display:flex;align-items:center;gap:9px;min-width:0}
+.library-tools .search-wrap{flex:1;min-width:0}
+.library-filter-menu{position:relative;flex:none}
+.library-filter-menu>summary{list-style:none;cursor:pointer;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font-weight:650;white-space:nowrap}
+.library-filter-menu>summary::-webkit-details-marker{display:none}
+.library-filter-menu[open]>summary{border-color:var(--accent);color:var(--accent-dark)}
+.library-filter-popover{position:absolute;z-index:1005;right:0;top:calc(100% + 7px);width:min(270px,calc(100vw - 36px));padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);display:grid;gap:12px}
+.library-filter-popover label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:700}
+.library-filter-popover .toolbar-select{width:100%;max-width:none}
+.library-action-row{display:flex;justify-content:flex-end;align-items:center}
+@media(max-width:760px){.library-tools{margin:26px 0 24px;gap:8px}.library-search-row{align-items:stretch}.library-tools .search-wrap{flex:1 1 auto;min-width:0}.library-filter-menu>summary{text-align:center;padding:10px 12px}.library-filter-popover{left:0;right:auto}.library-action-row{justify-content:flex-end}}
+@media(min-width:761px){.library-tools{max-width:980px}.library-search-row{width:100%}}
