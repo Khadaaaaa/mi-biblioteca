@@ -389,3 +389,7 @@
 #destination-form select{width:100%;min-height:42px}
 #destination-form .color-help{margin-top:6px}
 #destination-form select:disabled{opacity:.65;cursor:not-allowed}
+
+/* Filtro de tipo de archivo y visor de documentos PDF/Word */
+#file-type-filter{min-width:132px}
+.viewer iframe{width:100%;height:calc(100% - 58px);border:0;background:#fff}
