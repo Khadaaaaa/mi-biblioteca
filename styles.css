@@ -360,3 +360,5 @@
  .subject-actions{gap:6px}
  .folder-sort-popover{min-width:175px}
 }
+
+@media(max-width:760px){.subjects-section-head .subject-actions{flex-wrap:wrap;justify-content:flex-end}.subjects-section-head .subject-actions>*{flex:0 0 auto}}
