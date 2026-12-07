@@ -96,15 +96,26 @@ function renderContent(){
   requestAnimationFrame(equalizeSummaryCards);
 }
 async function loadData(){
-  const [sr,rr,ar]=await Promise.all([
+  const [sr,rr,ar,yr,semr,mapr,prefR]=await Promise.all([
     db.from("subjects").select("*").order("created_at",{ascending:false}),
     db.from("summaries").select("*").order("created_at",{ascending:false}),
-    db.from("academic_records").select("*").order("year",{ascending:true}).order("semester",{ascending:true}).order("subject",{ascending:true})
+    db.from("academic_records").select("*").order("year",{ascending:true}).order("semester",{ascending:true}).order("subject",{ascending:true}),
+    db.from("academic_year_groups").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
+    db.from("academic_semester_groups").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
+    db.from("academic_semester_subjects").select("*").eq("user_id",currentUser.id),
+    db.from("user_library_preferences").select("preferences").eq("user_id",currentUser.id).maybeSingle()
   ]);
-  if(sr.error)throw sr.error;
-  if(rr.error)throw rr.error;
-  if(ar.error)throw ar.error;
+  for(const result of [sr,rr,ar,yr,semr,mapr,prefR])if(result.error)throw result.error;
   academicRecords=ar.data||[];
+  academicYearGroups=yr.data||[];
+  academicSemesterGroups=semr.data||[];
+  subjectSemesterAssignments=mapr.data||[];
+  libraryPreferences=prefR.data?.preferences||{};
+  if(validSortModes.includes(libraryPreferences.fileSortMode))sortMode=libraryPreferences.fileSortMode;
+  if(validFolderSortModes.includes(libraryPreferences.folderSortMode))folderSortMode=libraryPreferences.folderSortMode;
+  else folderSortMode="az-numeric";
+  localStorage.setItem("miBibliotecaSortMode",sortMode);
+  localStorage.setItem("miBibliotecaFolderSortMode",folderSortMode);
   const previous=subjects;
   subjects=sr.data||[];
   summaries=rr.data||[];
