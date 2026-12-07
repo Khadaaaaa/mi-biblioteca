@@ -306,3 +306,57 @@
   overflow:visible;
   overflow-wrap:anywhere;
 }
+
+
+/* Organización personal por años y semestres */
+.academic-years-section{margin-bottom:26px}
+.academic-years-section #academic-year-list{display:grid;gap:8px}
+.academic-year-block{position:relative;overflow:visible;border:1px solid color-mix(in srgb,var(--academic-group-color,#DCCFF5) 72%,var(--line));border-left:5px solid var(--academic-group-color,#DCCFF5);border-radius:18px;background:transparent}
+.academic-year-summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:14px 18px;list-style:none;cursor:pointer;border-radius:16px;background:color-mix(in srgb,var(--academic-group-color,#DCCFF5) 27%,var(--surface))}
+.academic-year-summary::-webkit-details-marker,.academic-semester-head::-webkit-details-marker{display:none}
+.academic-year-title{font-weight:800;flex:1}
+.academic-year-count{font-size:11px;color:var(--muted);white-space:nowrap}
+.academic-year-block[open]>.academic-year-summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.academic-year-content{padding:0 14px 16px;border-top:1px solid color-mix(in srgb,var(--academic-group-color,#DCCFF5) 45%,var(--line));border-bottom-left-radius:16px;border-bottom-right-radius:16px;background:var(--surface)}
+.academic-year-summary:before{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .18s;flex:none}
+.academic-year-block[open]>.academic-year-summary:before{transform:rotate(45deg)}
+.academic-semester-block{position:relative;margin-top:13px;padding:0 0 12px 14px;border:1px solid color-mix(in srgb,var(--academic-group-color,#DCCFF5) 70%,var(--line));border-left:4px solid var(--academic-group-color,#DCCFF5);border-radius:13px;background:var(--surface)}
+.academic-semester-head{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:52px;margin:0;padding:10px 12px;list-style:none;cursor:pointer}
+.academic-semester-head:before{content:"";width:9px;height:9px;margin-right:2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .18s;flex:none}
+.academic-semester-block[open]>.academic-semester-head:before{transform:rotate(45deg)}
+.academic-semester-title{flex:0 1 auto;min-width:0;font-size:14px;font-weight:800;text-align:left}
+.academic-semester-block>.subject-grid{padding:0 12px 5px 19px}
+.academic-actions-wrap{position:relative;display:inline-flex;align-items:center;flex:none;margin-left:auto}
+.academic-more-button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:23px;font-weight:800;line-height:1;cursor:pointer}
+.academic-actions-menu{position:absolute;z-index:1000;display:grid;gap:5px;min-width:160px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.academic-actions-menu[hidden]{display:none}
+.academic-actions-menu .btn{width:100%;min-height:34px;padding:7px 10px;text-align:left;font-size:12px;white-space:nowrap}
+.academic-unassigned-block{margin-top:16px;padding:18px;border:1px dashed var(--line);border-radius:16px;background:var(--surface-2)}
+.academic-unassigned-block .academic-semester-head{margin-bottom:12px}
+.academic-edit-danger{display:flex;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.modal-actions .academic-delete-inline{margin-right:auto}
+.home-collapsible-section{margin:0 0 18px;border:1px solid var(--line);border-radius:15px;background:var(--surface);overflow:hidden}
+.home-collapsible-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;cursor:pointer;list-style:none}
+.home-collapsible-heading::-webkit-details-marker{display:none}
+.home-collapsible-heading>span:first-child{display:grid;gap:3px}
+.home-collapsible-heading strong{font-size:16px}
+.home-collapsible-heading small{font-size:12px;color:var(--muted)}
+.home-section-chevron{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .18s}
+.home-collapsible-section[open] .home-section-chevron{transform:rotate(45deg)}
+.home-collapsible-section>.summary-grid{padding:0 16px 16px}
+.folder-sort-menu{position:relative}
+.folder-sort-menu>summary{list-style:none;cursor:pointer}
+.folder-sort-menu>summary::-webkit-details-marker{display:none}
+.folder-sort-popover{position:absolute;z-index:1001;right:0;top:calc(100% + 7px);display:grid;gap:10px;min-width:190px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+.folder-sort-popover label{display:grid;gap:7px;font-size:12px;color:var(--muted)}
+.folder-sort-popover>#new-academic-year{width:100%;text-align:left;justify-content:flex-start}
+@media(max-width:600px){
+ .academic-year-summary{min-height:58px;padding:14px}
+ .academic-year-content{padding:0 13px 15px}
+ .academic-semester-head{align-items:center;flex-direction:row;justify-content:flex-start;gap:9px}
+ .academic-semester-head>.academic-semester-title{display:block;flex:0 1 auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .academic-semester-head>.academic-actions-wrap{display:inline-flex;flex:0 0 auto;width:auto;justify-content:flex-end;margin-left:auto}
+ .home-collapsible-heading{padding:13px}
+ .subject-actions{gap:6px}
+ .folder-sort-popover{min-width:175px}
+}
