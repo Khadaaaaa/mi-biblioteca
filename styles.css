@@ -384,3 +384,8 @@
 .academic-unassigned-block:not([open])>.academic-semester-head{margin-bottom:0}
 .academic-unassigned-block[open]>.academic-semester-head:before{transform:rotate(45deg)}
 .academic-unassigned-block>.subject-grid{padding:0 2px 2px}
+
+/* Selectores jerárquicos de destino al subir archivos */
+#destination-form select{width:100%;min-height:42px}
+#destination-form .color-help{margin-top:6px}
+#destination-form select:disabled{opacity:.65;cursor:not-allowed}
